@@ -207,9 +207,11 @@ function binIn(dir, name) {
 }
 
 function spawnTracked(name, cmd, args, options) {
+  const useShell = isWindows && cmd.toLowerCase().endsWith('.cmd');
   const child = spawn(cmd, args, {
     stdio: 'inherit',
     detached: !isWindows,
+    ...(useShell ? { shell: true } : {}),
     ...options,
   });
   child.on('error', (err) => {
@@ -267,9 +269,11 @@ function startSidecar(opts) {
 
 async function buildElectronBundle() {
   console.log('[dev] building electron main/preload bundle…');
-  const child = spawn(binIn(appDir, 'vite'), ['build', '-c', 'electron.vite.config.ts'], {
+  const viteBin = binIn(appDir, 'vite');
+  const child = spawn(viteBin, ['build', '-c', 'electron.vite.config.ts'], {
     cwd: appDir,
     stdio: 'inherit',
+    ...(isWindows && viteBin.toLowerCase().endsWith('.cmd') ? { shell: true } : {}),
     env: { ...process.env, NODE_ENV: 'development' },
   });
   const code = await new Promise((resolve) => child.on('exit', resolve));
