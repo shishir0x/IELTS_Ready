@@ -355,7 +355,7 @@ async function launchOnce(): Promise<void> {
     BANDREADY_HOST: '127.0.0.1',
     BANDREADY_PORT: String(port),
     BANDREADY_AUTH_TOKEN: token,
-    BANDREADY_DATA_DIR: app.getPath('userData'),
+    BANDREADY_DATA_DIR: (!app.isPackaged && process.env.BANDREADY_DATA_DIR) || app.getPath('userData'),
     BANDREADY_PARENT_PID: String(process.pid),
     BANDREADY_LOG_LEVEL: app.isPackaged ? 'info' : 'debug',
   };

@@ -332,7 +332,7 @@ async function runElectronMode(opts) {
 
   if (opts.electronBuild) await buildElectronBundle();
 
-  let electronEnv = {};
+  let electronEnv = { BANDREADY_DATA_DIR: opts.dataDir };
   if (opts.devSidecar) {
     const sidecarUrl = `http://127.0.0.1:${opts.sidecarPort}`;
     if (await probe(`${sidecarUrl}/health`, 500)) {
@@ -342,7 +342,7 @@ async function runElectronMode(opts) {
       await waitFor('sidecar', `${sidecarUrl}/health`, 90_000);
     }
     console.log(`[dev] sidecar ready   -> ${sidecarUrl}  (token: ${opts.token})`);
-    electronEnv = { BANDREADY_DEV_SIDECAR: sidecarUrl, BANDREADY_DEV_TOKEN: opts.token };
+    electronEnv = { ...electronEnv, BANDREADY_DEV_SIDECAR: sidecarUrl, BANDREADY_DEV_TOKEN: opts.token };
   }
 
   startVite(opts, {});
